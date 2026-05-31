@@ -5,20 +5,58 @@ import Hechizo from '../models/hechizo.js';
 
 let router = Router();
 
-// Listado general de formaciones
-router.get('/', (req, res) => {
-  Formacion.find()
-    .populate('tropas.tropa')
-    .populate('hechizos.hechizo')
-    .then(resultado => {
-      res.render('formaciones_listado', {
-        formaciones: resultado,
-        mensaje: req.query.mensaje || null
-      });
-    })
-    .catch(error => {
-      res.render('error', { error: 'Error obteniendo formaciones' });
+// Listado general de formaciones (con filtros de búsqueda, tipo de unidad y ordenación)
+router.get('/', async (req, res) => {
+  try {
+    const { buscar, tipoUnidad, orden } = req.query;
+    let query = {};
+
+    // Filtro de búsqueda por nombre o descripción (busqueda general)
+    if (buscar) {
+      query.$or = [
+        { nombre: { $regex: buscar, $options: 'i' } },
+        { descripcion: { $regex: buscar, $options: 'i' } }
+      ];
+    }
+
+    // Filtro por tipo de unidad (solo tropas, solo hechizos o mixtas)
+    if (tipoUnidad) {
+      if (tipoUnidad === 'solo_tropas') {
+        query['tropas.0'] = { $exists: true }; // Tiene al menos una tropa
+        query['hechizos.0'] = { $exists: false }; // No tiene hechizos
+      } else if (tipoUnidad === 'solo_hechizos') {
+        query['tropas.0'] = { $exists: false }; // No tiene tropas
+        query['hechizos.0'] = { $exists: true }; // Tiene al menos un hechizo
+      } else if (tipoUnidad === 'mixtas') {
+        query['tropas.0'] = { $exists: true }; // Tiene al menos una tropa
+        query['hechizos.0'] = { $exists: true }; // Tiene al menos un hechizo
+      }
+    }
+
+    // Ordenar por fecha de creación o alfabéticamente
+    let ordenBusqueda = { fechaCreacion: -1 }; // -1 para recientes, 1 para antiguas
+    if (orden === 'antiguas') {
+      ordenBusqueda = { fechaCreacion: 1 };
+    } else if (orden === 'alfabeticamente') {
+      ordenBusqueda = { nombre: 1 };
+    }
+
+    // Ejecutamos la consulta filtrada y ordenada
+    const resultado = await Formacion.find(query)
+      .populate('tropas.tropa')
+      .populate('hechizos.hechizo')
+      .sort(ordenBusqueda);
+
+    res.render('formaciones_listado', {
+      formaciones: resultado,
+      mensaje: req.query.mensaje || null,
+      // Reenviamos los filtros aplicados a la vista para mantener los inputs rellenos
+      filtros: { buscar, tipoUnidad, orden }
     });
+
+  } catch (error) {
+    res.render('error', { error: 'Error filtrando las formaciones de combate.' });
+  }
 });
 
 // Formulario para crear formación

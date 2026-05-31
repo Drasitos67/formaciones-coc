@@ -3,15 +3,14 @@
 {% block titulo %}Mis Formaciones - Clash of Clans{% endblock %}
 
 {% block contenido %}
-
 <div class="bg-coc-cesped py-8 px-4 min-h-screen animate-coc-fade-in">
-  <div class="max-w-6xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto space-y-6">
 
     <!-- MENSAJES DE ÉXITO INFORMATIVOS -->
     {% if mensaje %}
       <div class="bg-green-600 border-2 border-green-400 text-white font-black px-4 py-3 rounded-xl flex justify-between items-center shadow-lg uppercase text-sm tracking-wider">
-        <span> {{ mensaje }}</span>
-        <button onclick="this.parentElement.remove()" class="text-white hover:text-green-200 font-bold text-xl">x</button>
+        <span>{{ mensaje }}</span>
+        <button onclick="this.parentElement.remove()" class="text-white hover:text-green-200 font-bold text-xl cursor-pointer">x</button>
       </div>
     {% endif %}
 
@@ -20,7 +19,7 @@
         <h1 class="text-3xl font-black text-transparent coc-title-gold">
           Estrategias de Clash of Clans
         </h1>
-        <p class="text-sm text-coc-text-muted font-bold mt-1">Gestiona tus formaciones guardadas y usalas para atacar.</p>
+        <p class="text-sm text-coc-text-muted font-bold mt-1">Gestiona tus formaciones guardadas y úsalas para atacar.</p>
       </div>
       <div>
         <a href="/formaciones/nuevo" class="coc-btn coc-btn-gold">
@@ -29,95 +28,159 @@
       </div>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-    <!-- LISTADO DE FORMACIONES -->
-      {% for formacion in formaciones %}
-        <div class="coc-container flex flex-col justify-between space-y-4 group">
-          
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      
+      <aside class="coc-container bg-black/40 border-[3px] border-coc-wood-dark p-5 rounded-2xl space-y-4 lg:sticky lg:top-4">
+        <h3 class="text-lg font-black text-coc-text-gold uppercase tracking-wider border-b border-white/10 pb-2">
+          FILTROS DE BÚSQUEDA
+        </h3>
+        
+        <form action="/formaciones" method="GET" class="space-y-4">
           <div>
-            <div class="flex justify-between items-start gap-2">
-              <h2 class="text-2xl font-black text-white uppercase tracking-wide group-hover:text-coc-text-gold">
-                {{ formacion.nombre }}
-              </h2>
-              <span class="text-xs font-bold text-coc-text-muted italic">
-                {{ formacion.fechaCreacion.toLocaleDateString('es-ES') }}
-              </span>
+            <label for="buscar" class="block text-xs font-black text-coc-text-muted uppercase tracking-wider mb-1">Buscar ejército</label>
+            <input type="text" id="buscar" name="buscar" value="{{ filtros.buscar }}" placeholder="Ej: GoWipe, Híbrido..."
+                   class="w-full px-3 py-2 bg-amber-50 border-2 border-coc-wood-light rounded-lg font-bold text-xs text-coc-wood-dark focus:outline-hidden focus:border-coc-gold">
+          </div>
+
+          <div>
+            <label for="tipoUnidad" class="block text-xs font-black text-coc-text-muted uppercase tracking-wider mb-1">Tipo de Composición</label>
+            <select id="tipoUnidad" name="tipoUnidad" 
+                    class="w-full px-3 py-2 bg-amber-50 border-2 border-coc-wood-light rounded-lg font-bold text-xs text-coc-wood-dark focus:outline-hidden focus:border-coc-gold">
+              <option value="">Todas las estrategias</option>
+
+              <!-- el if ..... selected ...... end if es para que al pulsar filtrar, el formulario recuerde los campos que tenía seleccionados -->
+              <option value="solo_tropas" {% if filtros.tipoUnidad == 'solo_tropas' %}selected{% endif %}>Solo Tropas</option>
+              <option value="solo_hechizos" {% if filtros.tipoUnidad == 'solo_hechizos' %}selected{% endif %}>Solo Hechizos</option>
+              <option value="mixtas" {% if filtros.tipoUnidad == 'mixtas' %}selected{% endif %}>Ejércitos Mixtos</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="orden" class="block text-xs font-black text-coc-text-muted uppercase tracking-wider mb-1">Ordenar por</label>
+            <select id="orden" name="orden" 
+                    class="w-full px-3 py-2 bg-amber-50 border-2 border-coc-wood-light rounded-lg font-bold text-xs text-coc-wood-dark focus:outline-hidden focus:border-coc-gold">
+              <option value="recientes" {% if filtros.orden == 'recientes' or not filtros.orden %}selected{% endif %}>Más recientes primero</option>
+              <option value="antiguas" {% if filtros.orden == 'antiguas' %}selected{% endif %}>Más antiguas primero</option>
+              <option value="alfabeticamente" {% if filtros.orden == 'alfabeticamente' %}selected{% endif %}>Orden Alfabético</option>
+            </select>
+          </div>
+
+          <div class="pt-2 flex flex-col gap-2">
+            <button type="submit" class="coc-btn coc-btn-green w-full text-center py-1.5 cursor-pointer text-xs">
+              <span>Filtrar</span>
+            </button>
+            {% if filtros.buscar or filtros.tipoUnidad or filtros.orden %}
+              <a href="/formaciones" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider text-center">
+                Limpiar Filtros
+              </a>
+            {% endif %}
+          </div>
+        </form>
+      </aside>
+
+      <main class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- LISTADO DE FORMACIONES -->
+        {% for formacion in formaciones %}
+          <div class="coc-container flex flex-col justify-between space-y-4 group">
+            
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <h2 class="text-2xl font-black text-white uppercase tracking-wide group-hover:text-coc-text-gold">
+                  {{ formacion.nombre }}
+                </h2>
+                <span class="text-xs font-bold text-coc-text-muted italic">
+                  {{ formacion.fechaCreacion.toLocaleDateString('es-ES') if formacion.fechaCreacion else "Reciente" }}
+                </span>
+              </div>
+              <p class="text-sm text-coc-text-light font-medium mt-1">
+                {{ formacion.descripcion }}
+              </p>
             </div>
-            <p class="text-sm text-coc-text-light font-medium mt-1">
-              {{ formacion.descripcion }}
-            </p>
+
+            <div class="bg-black/30 p-3 rounded-lg border border-coc-wood-light space-y-2">
+
+             <!-- SECCIÓN DE TROPAS -->
+              {% if formacion.tropas.length > 0 %}
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <span class="text-[12px] uppercase font-black text-sky-400 tracking-wider mr-1">Tropas:</span>
+                  {% for item in formacion.tropas %}
+                    {% if item.tropa %}
+                      <div class="relative w-15 h-15 bg-sky-200 border-2 border-coc-wood-dark rounded-md shadow-xs" title="{{ item.tropa.nombre }}">
+                        <img src="{{ item.tropa.imagenIcono }}" class="w-full h-full object-cover rounded-xs">
+                        <span class="absolute -bottom-1 -right-1 bg-black/80 text-[9px] font-black text-coc-text-gold px-0.5 rounded-sm border border-white/10">
+                          x{{ item.cantidad }}
+                        </span>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <!-- SECCIÓN DE HECHIZOS -->
+              {% if formacion.hechizos.length > 0 %}
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <span class="text-[12px] uppercase font-black text-emerald-400 tracking-wider mr-1">Hechizos:</span>
+                  {% for item in formacion.hechizos %}
+                    {% if item.hechizo %}
+                      <div class="relative w-15 h-15 bg-emerald-200 border-2 border-coc-wood-dark rounded-md shadow-xs" title="{{ item.hechizo.nombre }}">
+                        <img src="{{ item.hechizo.imagenIcono }}" class="w-full h-full object-cover rounded-xs">
+                        <span class="absolute -bottom-1 -right-1 bg-black/80 text-[9px] font-black text-white px-0.5 rounded-sm border border-white/10">
+                          x{{ item.cantidad }}
+                        </span>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if formacion.tropas.length == 0 and formacion.hechizos.length == 0 %}
+                <p class="text-xs text-coc-text-muted italic">Ejército vacío, no hay unidades asignadas a esta formación.</p>
+              {% endif %}
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+              <a href="/formaciones/{{ formacion.id }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors">
+                Ver Ficha
+              </a>
+              <a href="/formaciones/editar/{{ formacion.id }}" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-coc-wood-dark font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors">
+                Editar
+              </a>
+              
+              <form action="/formaciones/{{ formacion.id }}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar esta formación de combate?');" class="inline">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors cursor-pointer">
+                      Borrar
+                  </button>
+              </form>
+            </div>
+
           </div>
+        {% else %}
 
-          <div class="bg-black/30 p-3 rounded-lg border border-coc-wood-light space-y-2">
-            
-            <!-- SECCIÓN DE TROPAS -->
-            {% if formacion.tropas.length > 0 %}
-              <div class="flex flex-wrap gap-1.5 items-center">
-                <span class="text-[12px] uppercase font-black text-sky-400 tracking-wider mr-1">Tropas:</span>
-                {% for item in formacion.tropas %}
-                  {% if item.tropa %}
-                    <div class="relative w-15 h-15 bg-sky-200 border-2 border-coc-wood-dark rounded-md shadow-xs" title="{{ item.tropa.nombre }}">
-                      <img src="{{ item.tropa.imagenIcono }}" class="w-full h-full object-cover rounded-xs">
-                      <span class="absolute -bottom-1 -right-1 bg-black/80 text-[9px] font-black text-coc-text-gold px-0.5 rounded-sm border border-white/10">
-                        x{{ item.cantidad }}
-                      </span>
-                    </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
-            {% endif %}
+          {%if filtros.buscar or filtros.tipoUnidad or filtros.orden %}
 
-            <!-- SECCIÓN DE HECHIZOS -->
-            {% if formacion.hechizos.length > 0 %}
-              <div class="flex flex-wrap gap-1.5 items-center">
-                <span class="text-[12px] uppercase font-black text-emerald-400 tracking-wider mr-1">Hechizos:</span>
-                {% for item in formacion.hechizos %}
-                  {% if item.hechizo %}
-                    <div class="relative w-15 h-15 bg-emerald-200 border-2 border-coc-wood-dark rounded-md shadow-xs" title="{{ item.hechizo.nombre }}">
-                      <img src="{{ item.hechizo.imagenIcono }}" class="w-full h-full object-cover rounded-xs">
-                      <span class="absolute -bottom-1 -right-1 bg-black/80 text-[9px] font-black text-white px-0.5 rounded-sm border border-white/10">
-                        x{{ item.cantidad }}
-                      </span>
-                    </div>
-                  {% endif %}
-                {% endfor %}
-              </div>
-            {% endif %}
+            <div class="col-span-full coc-container text-center py-12">
+              <p class="text-lg font-bold text-coc-text-muted italic">No se encontraron formaciones con los filtros seleccionados.</p>
+              <p class="text-sm text-coc-text-muted mt-1">Intenta buscar con otros filtros de búsqueda.</p>
+              <a href="/formaciones" class="coc-btn coc-btn-gold inline-block mt-4">
+                <span>Reiniciar filtros</span>
+              </a>
+            </div>
+          {% else %}
+             <div class="col-span-full coc-container text-center py-12">
+              <p class="text-lg font-bold text-coc-text-muted italic">No has diseñado ninguna formación todavía.</p>
+              <p class="text-sm text-coc-text-muted mt-1">¡Comienza a diseñar tu primera formación!</p>
+              <a href="/formaciones/nuevo" class="coc-btn coc-btn-green inline-block mt-4">
+                <span>Diseñar Primera Formación</span>
+              </a>
+            </div>
+          {% endif %}
 
-            {% if formacion.tropas.length == 0 and formacion.hechizos.length == 0 %}
-              <p class="text-xs text-coc-text-muted italic">Ejército vacío, no hay unidades asignadas a esta formación.</p>
-            {% endif %}
-          </div>
+        {% endfor %}
+      </main>
 
-          <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-            <a href="/formaciones/{{ formacion.id }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors">
-              Ver Ficha
-            </a>
-            <a href="/formaciones/editar/{{ formacion.id }}" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-coc-wood-dark font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors">
-              Editar
-            </a>
-            
-            <form action="/formaciones/{{ formacion.id }}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar esta formación de combate?');" class="inline">
-                <input type="hidden" name="_method" value="DELETE">
-                <button type="submit" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase rounded-lg border border-black shadow-md tracking-wider transition-colors cursor-pointer">
-                    Borrar
-                </button>
-            </form>
-          </div>
-
-        </div>
-      {% else %}
-        <div class="col-span-full coc-container text-center py-12">
-          <p class="text-lg font-bold text-coc-text-muted italic">No has diseñado ninguna formación todavía.</p>
-          <p class="text-sm text-coc-text-muted mt-1">¡Comienza a diseñar tu primera formación!</p>
-          <a href="/formaciones/nuevo" class="coc-btn coc-btn-green inline-block mt-4">
-            <span>Diseñar Primera Formación</span>
-          </a>
-        </div>
-      {% endfor %}
     </div>
-
   </div>
 </div>
 {% endblock %}
